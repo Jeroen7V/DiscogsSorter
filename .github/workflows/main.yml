@@ -26,9 +26,7 @@ jobs:
         run: docker build --tag discogs-sorter:ci .
 
   build:
-    if: >-
-      github.event_name == 'push' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/devel')
+    if: github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -47,6 +45,7 @@ jobs:
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=raw,value=devel,enable=${{ github.ref == 'refs/heads/devel' }}
+            type=ref,event=branch,enable=${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/devel' }}
             type=sha
       - name: Build and push
         uses: docker/build-push-action@v6
